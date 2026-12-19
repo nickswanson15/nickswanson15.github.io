@@ -1,0 +1,7 @@
+https://nickswanson15.github.io/research/learning-what-to-practice/learning-what-to-practice.pdf
+https://nickswanson15.github.io/research/field-selection/field-selection.pdf
+https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/
+https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/bubble.html
+https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/insertion.html
+https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/merge.html
+https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/quick.html
