@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="icon" href="/mark.svg"><meta property="og:title" content="REST vs. GraphQL response sizes | Nick Swanson"><meta property="og:description" content="Measure the effect of field selection on an example JSON response."><meta property="og:url" content="https://nickswanson15.github.io/projects/api-comparison/"><meta property="og:type" content="website">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST vs. GraphQL response sizes | Nick Swanson</title>
+<link rel="canonical" href="https://nickswanson15.github.io/projects/api-comparison/">
+<meta name="description" content="Explore Nick Swanson’s University of Oregon honors thesis on REST and GraphQL. Compare JSON sizes when a client can choose which fields to receive.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "REST and GraphQL response calculator", "url": "https://nickswanson15.github.io/projects/api-comparison/", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oregon"}, "knowsAbout": ["Software engineering", "API design", "Coding agents"]}, "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}}</script>
+<style>
+:root{--paper:#f7f6f1;--ink:#182334;--note:#48596e;--line:#cbd2d5;--blue:#1949c4;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{font:17px/1.53 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;margin:0;color:var(--ink);background:var(--paper)}
+main{width:min(1050px,90%);margin:auto;padding:30px 0 58px}
+header,.head,.result,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.by{font-weight:600}.by b{font:bold 19px var(--mono);letter-spacing:-.06em;color:var(--blue);margin-right:12px}
+a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible,label:has(:focus-visible),select:focus-visible{outline:3px solid #dd7814;outline-offset:4px}
+.eyebrow,legend,.small{font:600 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+h1,h2,p{margin:0}h1,h2{font:normal clamp(43px,6.1vw,80px)/1.02 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{max-width:19ch;margin:.2em 0 .3em}
+h2{font-size:clamp(28px,3.5vw,41px);line-height:1.1;margin:9px 0 16px}
+.intro{padding:46px 0 32px}
+.intro p{max-width:72ch;color:var(--note);font-size:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.options,.results{padding:24px clamp(19px,3vw,36px)}
+.options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+fieldset{min-width:0;padding:0;border:0;margin:0}legend{padding:0;margin-bottom:9px;color:var(--note)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices label,select{font:15px var(--mono);padding:10px 12px;cursor:pointer;border:1px solid #b5c2d2;border-radius:6px;background:#fff;color:var(--ink)}
+.choices label{position:relative;display:flex;align-items:center;gap:6px}
+input{accent-color:var(--blue);width:15px;height:15px;margin:0}
+.choices label:has(:checked){background:#edf2ff;color:#123dab;border-color:var(--blue)}
+select{min-width:110px}
+.results{background:#13243c;color:#fff}
+.results .small{color:#b6c7df;letter-spacing:.04em}
+.result{margin:17px 0;display:grid;grid-template-columns:165px 1fr minmax(96px,auto);font-size:16px}
+.output{font:500 15px var(--mono);text-align:right;white-space:nowrap}
+.track{display:block;background:#2b3d55;border-radius:3px}
+.bar{height:18px;border-radius:3px;background:#bacce4}
+#sparse{background:#7cdac4}#graph{background:#94b8ff}
+#summary{padding-top:16px;margin:21px 0 3px;border-top:1px solid #47566b;color:#e1ebfa;font-size:16px}
+details{border-top:1px solid var(--line);padding:17px clamp(19px,3vw,36px)}
+summary{color:var(--blue);cursor:pointer;font-size:15px;font-weight:600}
+pre{font:13px/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#263e5f}
+.text{font-size:15px;line-height:1.55;color:var(--note);margin-top:16px;max-width:88ch}
+.article{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:44px}
+.article p{font-size:16px;color:var(--note)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;flex-wrap:wrap;font-size:15px}
+@media(max-width:710px){.intro{padding:32px 0 24px}.intro p{font-size:16px}.article{grid-template-columns:1fr;gap:30px}.by b{display:none}header{font-size:15px}.result{grid-template-columns:1fr auto;gap:8px}.track{grid-row:2;grid-column:1/3}.bar{height:12px}.output{font-size:14px}.choices label{font-size:14px;padding:9px 10px}.results .small{font-size:11px}.article{margin-top:30px}.options,.results{padding-top:20px;padding-bottom:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="by"><b aria-hidden="true">&lt;NS/&gt;</b><a style="text-decoration:none;color:inherit" href="/">Nick Swanson</a></span><a href="https://www.linkedin.com/in/nickswanson15">Find me on LinkedIn ↗</a></header>
+<section class="intro">
+<div class="eyebrow">API design &nbsp; / &nbsp; Thesis companion</div>
+<h1>How much data does a book title need?</h1>
+<p>A library app displays a list of titles. Does switching from REST to GraphQL cut the download size? Try giving both APIs the same choice of fields.</p>
+</section>
+<section class="panel" aria-label="Compare response sizes">
+<div class="options">
+<fieldset><legend>Fields the app needs</legend>
+<div class="choices">
+<label><input type="checkbox" checked value="title">title</label>
+<label><input type="checkbox" value="author">author</label>
+<label><input type="checkbox" value="year">year</label>
+<label><input type="checkbox" value="pages">pages</label>
+<label><input type="checkbox" value="genre">genre</label>
+</div></fieldset>
+<fieldset><legend><label for="books">Books</label></legend>
+<select id="books"><option>1</option><option selected>10</option><option>100</option><option>1000</option></select></fieldset>
+</div>
+<noscript><p>Enable JavaScript for live sizes. In this example, both APIs can return only the selected fields when the server supports field selection.</p></noscript>
+<div class="results">
+<div class="small">Response body &nbsp; / &nbsp; Uncompressed UTF-8</div>
+<div class="result"><span>REST · all fields</span><span class="track"><span class="bar" id="full" style="display:block"></span></span><span class="output" id="fullvalue">—</span></div>
+<div class="result"><span>REST · selected</span><span class="track"><span class="bar" id="sparse" style="display:block"></span></span><span class="output" id="sparsevalue">—</span></div>
+<div class="result"><span>GraphQL · selected</span><span class="track"><span class="bar" id="graph" style="display:block"></span></span><span class="output" id="graphvalue">—</span></div>
+<p id="summary" aria-live="polite"></p>
+</div>
+<details>
+<summary>Inspect requests and one sample record</summary>
+<pre id="example"></pre>
+<p class="text">The size comparison uses every book. The samples above show just the first book. The REST endpoint in this model supports a custom fields parameter. Both REST versions return a JSON array. GraphQL wraps the same selected records in a data object with a books field.</p>
+</details>
+</section>
+<p class="text">This browser demo generates fictional books, serializes each response as compact JSON and counts its UTF-8 bytes. It excludes request bytes, headers, compression, network delay and server work. These calculations are separate from the thesis. <a href="/research/field-selection/">Read the technical note and methods.</a></p>
+<div class="article">
+<section>
+<div class="eyebrow">What to look for</div>
+<h2>Which fields travel?</h2>
+<p>Start with just the title, then add every field. When both endpoints return the same book data, the remaining difference comes from how they wrap that data. An API that already supports <a href="https://jsonapi.org/examples/#sparse-fieldsets">sparse fieldsets</a> can offer many of the same savings as a <a href="https://graphql.org/learn/queries/">GraphQL selection</a>.</p>
+</section>
+<section>
+<div class="eyebrow">University of Oregon &nbsp; / &nbsp; 2024</div>
+<h2>The Evolution of API Architectures</h2>
+<p>In my Clark Honors College thesis on REST and GraphQL, I examined how API design affects data transfer and the choices developers face when implementing an API.</p>
+<p style="margin-top:14px"><a href="https://nickswanson15.github.io/UndergraduateThesis/Thesis.pdf">Read the thesis (PDF)</a> &nbsp; · &nbsp; <a href="https://scholarsbank.uoregon.edu/items/badc9529-cccd-486b-9ce7-62b9aecd4afd">University record</a></p>
+</section>
+</div>
+<footer><span>Thesis by <a href="https://www.linkedin.com/in/nickswanson15">Nick Swanson</a></span><a href="https://github.com/nickswanson15/nickswanson15.github.io/tree/main/projects/api-comparison">Project on GitHub ↗</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const template=[
+ ['Night Ferry','Nora Lane',1992,247,'Mystery'],
+ ['The Map Room','André Bell',2015,314,'History'],
+ ['Salt and Cedar','Sofia Vale',2021,188,'Fiction'],
+ ['A Short Orbit','Ravi Shin',2007,405,'Science'],
+ ['Snow Line','Mei Park',1999,231,'Travel']
+];
+const checks=[...document.querySelectorAll('input')];
+const bytes=data=>new TextEncoder().encode(JSON.stringify(data)).length;
+const fmt=n=>n.toLocaleString('en-US');
+function update(){
+ const keys=checks.filter(input=>input.checked).map(input=>input.value);
+ const n=Number(get('books').value);
+ const all=Array.from({length:n},(_,i)=>{
+  const [base,author,year,pages,genre]=template[i%template.length];
+  return {title:base+' '+(i+1),author,year,pages,genre};
+ });
+ const picked=all.map(book=>Object.fromEntries(keys.map(k=>[k,book[k]])));
+ const sizes={full:bytes(all),sparse:keys.length?bytes(picked):0,graph:keys.length?bytes({data:{books:picked}}):0};
+ const max=Math.max(...Object.values(sizes));
+ for(const [key,value] of Object.entries(sizes)){
+  get(key).style.width=(100*value/max)+'%';
+  get(key+'value').textContent=value?fmt(value)+' B':'—';
+ }
+ if(!keys.length){get('summary').textContent='Select a field to compare valid requests.';get('example').textContent='Choose at least one field.';return;}
+ const diff=sizes.full-sizes.sparse;
+ const start=diff?'Selecting '+keys.length+' of 5 fields saves '+fmt(diff)+' bytes in book data ('+(diff*100/sizes.full).toFixed(1)+'%).':'With all five fields selected, the book data is identical in every response.';
+ get('summary').textContent=start+' The GraphQL wrapper adds '+(sizes.graph-sizes.sparse)+' bytes per response in this example.';
+ const getBooks='GET /books?limit='+n;
+ get('example').textContent=[
+ getBooks,JSON.stringify([all[0]]),'',
+ getBooks+'&fields='+keys.join(','),JSON.stringify([picked[0]]),'',
+ 'query { books(limit: '+n+') { '+keys.join(' ')+' } }',JSON.stringify({data:{books:[picked[0]]}})
+ ].join('\n');
+}
+checks.forEach(c=>c.addEventListener('change',update));
+get('books').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>

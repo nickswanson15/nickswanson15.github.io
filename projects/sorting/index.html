@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Make a Sort Visible | Nick Swanson</title>
+<meta name="description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead."><meta name="author" content="Nick Swanson">
+<link rel="canonical" href="https://nickswanson15.github.io/projects/sorting/"><link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#f8f7f2"><meta property="og:title" content="How to Make a Sort Visible | Nick Swanson"><meta property="og:description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead."><meta property="og:url" content="https://nickswanson15.github.io/projects/sorting/"><meta property="og:site_name" content="Nick Swanson"><meta property="og:type" content="article">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://nickswanson15.github.io/projects/sorting/", "name": "How to Make a Sort Visible | Nick Swanson", "description": "Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.", "headline": "How to Make a Sort Visible | Nick Swanson", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oregon"}, "knowsAbout": ["Software engineering", "API design", "Coding agents"]}, "datePublished": "2026-12-19"}</script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="/"><b aria-hidden="true">&lt;NS/&gt;</b>Nick Swanson</a><nav aria-label="Main"><a href="/">Home</a><a href="/about/">About</a><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a></nav></header>
+<main id="main"><article class="prose"><div class="k">Implementation notes &nbsp; / &nbsp; JavaScript</div>
+<h1>How to make a sort visible</h1>
+<p class="fine">Nick Swanson &nbsp; / &nbsp; December 2026</p>
+<p>Suppose two neighbors in a list are out of order. Swapping them takes a few lines of JavaScript. Making that change visible takes a little more care. If the entire sort runs before the browser has a chance to paint, a viewer sees a shuffled array followed immediately by a sorted one.</p>
+<h2>Give each number a height</h2>
+<p>My <a href="https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/">sorting visualizer</a> starts with a shuffled set of multiples of five. It renders each number as a vertical bar of that height in pixels. Instead of reordering the elements, the bubble sort implementation exchanges their heights. The bars occupy the same positions throughout the sort.</p>
+<p>Here’s a simplified version of one comparison. The delay gives the browser an opportunity to show the highlighted pair before it changes.</p>
+<pre>async function compare(left, right, delayMs) {
+  const a = left.style.height
+  const b = right.style.height
+  if (parseInt(a, 10) &lt;= parseInt(b, 10)) return
+  await new Promise(r =&gt; setTimeout(r, delayMs))
+  left.style.height = b
+  right.style.height = a
+}</pre>
+<p>The conversion to numbers matters. Comparing the strings <code>100px</code> and <code>20px</code> alphabetically would put the taller bar first.</p>
+<h2>Watch one pass</h2>
+<p>Start with the three heights 15, 5 and 10. Bubble sort swaps 15 and 5 to give 5, 15, 10. It then swaps 15 and 10. The biggest bar is now at the right edge. The implementation marks that position green and shortens the next pass by one comparison.</p>
+<h2>Four algorithms, four different clocks</h2>
+<p>Insertion sort grows an ordered prefix. Quicksort places a pivot and recursively handles each side. Merge sort copies values into temporary lists before combining them. The visualizer pauses at different operations in each algorithm. For example, bubble sort waits for swaps, while merge sort also waits during copying.</p>
+<p>This makes elapsed animation time a poor estimate of running time. With ten bars, the bubble sort loop compares 9 + 8 + … + 1 = 45 pairs, even when few pairs need swapping. To compare performance, count operations on the same input or measure the sorting code separately with rendering disabled.</p>
+<div class="actions"><a class="button" href="https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/">Open visualizer ↗</a><a href="https://github.com/nickswanson15/SortingAlgorithmVisualizer/tree/main/public">See the implementation</a></div></article></main>
+<footer><span>Nick Swanson</span><nav aria-label="Profiles"><a href="https://www.linkedin.com/in/nickswanson15" rel="me">LinkedIn ↗</a><a href="https://github.com/nickswanson15" rel="me">GitHub ↗</a><a href="https://scholar.google.com/citations?user=Kpx1zbUAAAAJ" rel="me">Google Scholar ↗</a></nav></footer></body></html>
