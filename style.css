@@ -25,15 +25,15 @@ nav a{font-size:14px;color:var(--text);font-weight:530;letter-spacing:-.012em}
 .top nav a{position:relative;padding-block:10px}
 .top a[aria-current],nav a:hover{color:var(--blue);text-decoration:none}
 .top a[aria-current]::after{content:"";position:absolute;bottom:3px;left:0;right:0;border-radius:2px;height:2px;background:var(--blue)}
-.horizon{isolation:isolate;position:relative;overflow:hidden;background:var(--paper)}
-.horizon::before{content:"";position:absolute;inset:0;z-index:-1;background:url('/assets/bay.svg') right bottom / auto 100% no-repeat}
-.hero{padding-block:clamp(64px,6.2vw,106px) clamp(70px,6.7vw,112px)}
+.intro{background:radial-gradient(ellipse at 50% 6%,#fff 7%,#f6f9fc 64%,#edf4f9);border-bottom:1px solid #dfe9f1}
+.hero{text-align:center;padding-block:clamp(58px,5vw,82px) clamp(64px,5.4vw,90px)}
+.location,.heroactions{justify-content:center}
 .location,.meta,.eyebrow{font-size:13px;font-weight:600;letter-spacing:.012em;line-height:1.5;color:var(--blue)}
 .location{gap:6px;font-weight:530;letter-spacing:-.006em;color:#416177;font-size:14px}
 .location .ic{width:16px;height:16px}
 .hero h1{margin:16px 0 13px;font-size:clamp(60px,6.15vw,90px);line-height:1.04;letter-spacing:-.066em;font-weight:680}
 .role{font-size:clamp(21px,2.1vw,30px);line-height:1.28;font-weight:505;letter-spacing:-.039em;color:#25465f}
-.introcopy{font-size:clamp(16px,1.33vw,19px);line-height:1.65;letter-spacing:-.012em;max-width:45ch;margin-top:19px}
+.introcopy{font-size:clamp(16px,1.33vw,19px);line-height:1.65;letter-spacing:-.012em;max-width:55ch;margin:18px auto 0;text-wrap:balance}
 .heroactions{gap:14px;margin-top:31px;flex-wrap:wrap}
 .button{display:inline-flex;justify-content:center;gap:10px;font-size:15px;letter-spacing:-.01em;font-weight:580;line-height:1.25;min-height:47px;padding:12px 20px;border:1px solid var(--ink);color:white;background:var(--ink);border-radius:9px;transition:background-color .16s,border-color .16s}
 .button .ic-out{margin-left:3px;width:15px;height:15px}
@@ -102,18 +102,16 @@ summary{color:var(--blue);cursor:pointer;font-size:15px;font-weight:580}
 .article{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:40px}
 .article h2{margin:0 0 12px;font-size:25px}
 .article p{font-size:16px}
-@media(min-width:1450px){.horizon::before{background-size:100% 100%;background-position:right bottom}.horizon::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f6f8fa 12%,#f6f8fadb 34%,transparent 61%)}}
-@media(max-width:1210px){.wrap{width:88%}.page{max-width:960px}.horizon::before{height:min(100%,38.88889vw);top:auto;background-size:100% auto;background-position:100% 100%;mask-image:linear-gradient(transparent 0,#000 24%)}.introcopy{max-width:min(44ch,44vw)}.hero{padding-block:66px 72px}}
-@media(max-width:960px){.hero h1{font-size:6.85vw}.introcopy{max-width:44vw}.hero{padding-block:46px 60px}.overview{gap:39px}.fact h3{font-size:16px}.fact p{font-size:14px}.fact span{font-size:12px}.top{height:72px}nav{gap:25px}.row{grid-template-columns:23% 1fr;gap:25px}.row .meta{padding-top:3px}.button{padding:11px 17px}}
+@media(max-width:1210px){.wrap{width:88%}.page{max-width:960px}}
+@media(max-width:960px){.hero h1{font-size:8vw}.hero{padding-block:54px 60px}.overview{gap:39px}.fact h3{font-size:16px}.fact p{font-size:14px}.fact span{font-size:12px}.top{height:72px}nav{gap:25px}.row{grid-template-columns:23% 1fr;gap:25px}.row .meta{padding-top:3px}.button{padding:11px 17px}}
 @media(max-width:760px){
 .wrap{width:89%}.top{height:67px}.brand img{width:34px;height:34px}.brand span{display:none}.top nav{gap:clamp(12px,4.2vw,29px)}nav a{font-size:14px}
-.hero{padding:44px 0 clamp(239px,61vw,354px)}
-.hero h1{font-size:clamp(40px,11.55vw,68px);margin:15px 0 8px}
+.hero{padding:47px 0 53px}
+.hero h1{font-size:clamp(40px,12.15vw,62px);margin:15px 0 8px}
 .role{font-size:clamp(19px,4.9vw,25px)}
 .introcopy{max-width:43ch;font-size:16px;margin-top:16px;line-height:1.56}
 .heroactions{margin-top:23px;gap:10px}
 .button{font-size:14px;padding:11px 15px;gap:8px;min-height:44px}
-.horizon::before{height:clamp(245px,65vw,389px);top:auto;background-size:auto 100%;mask-image:linear-gradient(transparent 0,#000 20%)}
 .overview,.article{grid-template-columns:1fr;gap:38px}.overview{padding-block:39px 48px}
 .overview h2{font-size:23px;margin:0}.fact{padding-block:19px}.fact h3{font-size:16px}.overview section>a{margin-top:18px}
 .foot{align-items:start;flex-direction:column-reverse;padding-block:24px;gap:14px}.foot nav{gap:8px 16px}.foot a{font-size:13px}
