@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to Make a Sort Visible | Nick Swanson</title>
-<meta name="description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead."><meta name="author" content="Nick Swanson">
-<link rel="canonical" href="https://nickswanson15.github.io/projects/sorting/"><link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
-<meta name="theme-color" content="#f8f7f2"><meta property="og:title" content="How to Make a Sort Visible | Nick Swanson"><meta property="og:description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead."><meta property="og:url" content="https://nickswanson15.github.io/projects/sorting/"><meta property="og:site_name" content="Nick Swanson"><meta property="og:type" content="article">
+<meta name="description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.">
+<meta name="author" content="Nick Swanson">
+<link rel="canonical" href="https://nickswanson15.github.io/projects/sorting/">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96 192x192">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=2">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="How to Make a Sort Visible | Nick Swanson">
+<meta property="og:description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.">
+<meta property="og:url" content="https://nickswanson15.github.io/projects/sorting/">
+<meta property="og:site_name" content="Nick Swanson">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://nickswanson15.github.io/assets/nick-swanson.png">
+<meta property="og:image:alt" content="Nick Swanson, Software Engineer at Amazon in the San Francisco Bay Area">
+<meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://nickswanson15.github.io/projects/sorting/", "name": "How to Make a Sort Visible | Nick Swanson", "description": "Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.", "headline": "How to Make a Sort Visible | Nick Swanson", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ", "https://dev.to/nickswanson15"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oregon"}, "knowsAbout": ["Software engineering", "API design", "Coding agents"]}, "datePublished": "2026-12-19"}</script></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/"><b aria-hidden="true">&lt;NS/&gt;</b>Nick Swanson</a><nav aria-label="Main"><a href="/">Home</a><a href="/about/">About</a><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a></nav></header>
-<main id="main"><article class="prose"><div class="k">Implementation notes &nbsp; / &nbsp; JavaScript</div>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://nickswanson15.github.io/projects/sorting/", "name": "How to Make a Sort Visible | Nick Swanson", "description": "Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.", "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "@id": "https://nickswanson15.github.io/#website"}, "headline": "How to Make a Sort Visible | Nick Swanson", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ", "https://dev.to/nickswanson15"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oregon"}, "knowsAbout": ["Backend engineering", "Distributed systems", "Developer tools", "API design"], "givenName": "Nick", "familyName": "Swanson", "description": "Nick Swanson is a software engineer at Amazon in the San Francisco Bay Area and a computer science master’s student at the University of Southern California.", "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Southern California"}}, "datePublished": "2026-12-19"}</script>
+</head>
+<body class="inner"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="/" aria-label="Nick Swanson home"><img src="/mark.svg" width="36" height="36" alt=""><span>Nick Swanson</span></a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/about/">About</a><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a></nav></div></header>
+<main id="main"><div class="wrap page"><article class="prose"><div class="meta">Implementation notes &nbsp; / &nbsp; JavaScript</div>
 <h1>How to make a sort visible</h1>
-<p class="fine">Nick Swanson &nbsp; / &nbsp; December 2026</p>
+<p class="fine"><a href="/about/">Nick Swanson</a> &nbsp; / &nbsp; December 2026</p>
 <p>Suppose two neighbors in a list are out of order. Swapping them takes a few lines of JavaScript. Making that change visible takes a little more care. If the entire sort runs before the browser has a chance to paint, a viewer sees a shuffled array followed immediately by a sorted one.</p>
 <h2>Give each number a height</h2>
 <p>My <a href="https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/">sorting visualizer</a> starts with a shuffled set of multiples of five. It renders each number as a vertical bar of that height in pixels. Instead of reordering the elements, the bubble sort implementation exchanges their heights. The bars occupy the same positions throughout the sort.</p>
@@ -30,5 +48,11 @@
 <h2>Four algorithms, four different clocks</h2>
 <p>Insertion sort grows an ordered prefix. Quicksort places a pivot and recursively handles each side. Merge sort copies values into temporary lists before combining them. The visualizer pauses at different operations in each algorithm. For example, bubble sort waits for swaps, while merge sort also waits during copying.</p>
 <p>This makes elapsed animation time a poor estimate of running time. With ten bars, the bubble sort loop compares 9 + 8 + … + 1 = 45 pairs, even when few pairs need swapping. To compare performance, count operations on the same input or measure the sorting code separately with rendering disabled.</p>
-<div class="actions"><a class="button" href="https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/">Open visualizer ↗</a><a href="https://github.com/nickswanson15/SortingAlgorithmVisualizer/tree/main/public">See the implementation</a></div></article></main>
-<footer><span>Nick Swanson</span><nav aria-label="Profiles"><a href="https://www.linkedin.com/in/nickswanson15" rel="me">LinkedIn ↗</a><a href="https://github.com/nickswanson15" rel="me">GitHub ↗</a><a href="https://scholar.google.com/citations?user=Kpx1zbUAAAAJ" rel="me">Google Scholar ↗</a><a href="https://dev.to/nickswanson15" rel="me">DEV ↗</a></nav></footer></body></html>
+<div class="actions"><a class="button" href="https://nickswanson15.github.io/SortingAlgorithmVisualizer/public/">Open visualizer ↗</a><a href="https://github.com/nickswanson15/SortingAlgorithmVisualizer/tree/main/public">See the implementation</a></div></article></div></main>
+<footer><div class="wrap foot"><span>© 2026 Nick Swanson</span><nav aria-label="Profiles">
+<a href="https://www.linkedin.com/in/nickswanson15" rel="me">LinkedIn<svg aria-hidden="true" class="ic ic-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<a href="https://github.com/nickswanson15" rel="me">GitHub<svg aria-hidden="true" class="ic ic-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<a href="https://scholar.google.com/citations?user=Kpx1zbUAAAAJ" rel="me">Google Scholar<svg aria-hidden="true" class="ic ic-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<a href="https://dev.to/nickswanson15" rel="me">DEV<svg aria-hidden="true" class="ic ic-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</nav></div></footer>
+</body></html>
