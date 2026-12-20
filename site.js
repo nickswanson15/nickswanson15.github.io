@@ -19,10 +19,18 @@
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', open);
   };
-  menu.onclick = () => toggle(!nav.classList.contains('open'));
-  document.addEventListener('click', e => {
+  menu.onclick = e => {
+    const opening = !nav.classList.contains('open');
+    toggle(opening);
+    // The narrow navigation precedes its trigger in the tab order.
+    if (opening && e.detail === 0) nav.querySelector('a').focus();
+  };
+  function dismissMenu(e) {
     if (!menu.contains(e.target) && !nav.contains(e.target)) toggle(false);
-  });
+  }
+  document.addEventListener('click', dismissMenu);
+  document.addEventListener('focusin', dismissMenu);
+  matchMedia('(max-width:760px)').addEventListener?.('change', () => toggle(false));
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) {
       toggle(false);
@@ -107,9 +115,15 @@
     const tiles = Array.from(document.querySelectorAll('.tile'));
     const gallery = find('.mosaic');
     const buttons = document.querySelectorAll('.views button');
+    const initialSizes = tiles.map(tile => tile.querySelector('img').sizes);
     buttons.forEach((button,i) => button.onclick = () => {
       gallery.classList.toggle('big', i === 1);
       buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+      tiles.forEach((tile, index) => {
+        tile.querySelector('img').sizes = i === 1
+          ? '(max-width: 760px) 90vw, (max-width: 1400px) 45vw, 600px'
+          : initialSizes[index];
+      });
     });
     const dialog = find('.viewer');
     if (!dialog.showModal) return;
@@ -124,7 +138,10 @@
       art.alt = preview.alt;
       find('.count').textContent = num(at+1) + ' / ' + num(tiles.length);
       if (!dialog.open) dialog.showModal();
-      history.replaceState(null,'','#'+tile.id);
+      // Give the viewer one history entry, even when browsing many photos.
+      if (location.hash !== '#' + tile.id) {
+        history.replaceState(history.state, '', '#' + tile.id);
+      }
       const high = new Image();
       high.onload = () => {if (tile === tiles[at]) art.src = high.src;};
       high.src = tile.href;
@@ -132,22 +149,41 @@
     tiles.forEach((tile,i) => tile.onclick = e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      history.pushState({fromGallery:true}, '', '#' + tile.id);
       show(i);
     });
     const step = dir => show(at+dir);
     controls(dialog, step);
     swipe(find('.stage'), step);
-    find('.dismiss').onclick = () => dialog.close();
+    function closeViewer() {
+      if (history.state?.fromGallery) {
+        history.back();
+      } else {
+        // A direct link has no preceding grid entry.
+        history.replaceState(null, '', location.pathname + location.search);
+        dialog.close();
+      }
+    }
+    find('.dismiss').onclick = closeViewer;
+    dialog.addEventListener('cancel', e => {
+      e.preventDefault();
+      closeViewer();
+    });
     dialog.addEventListener('click', e => {
-      if (e.target === dialog || e.target === find('.stage')) dialog.close();
+      if (e.target === dialog || e.target === find('.stage')) closeViewer();
     });
     dialog.addEventListener('close', () => {
-      history.replaceState(null,'',location.pathname+location.search);
+      if (dialog.open) return;
       tiles[at].focus({preventScroll:true});
       const b = tiles[at].getBoundingClientRect();
       if (b.bottom < 0 || b.top > window.innerHeight) tiles[at].scrollIntoView({block:'center'});
     });
-    const index = tiles.findIndex(t => t.id === location.hash.slice(1));
-    if (index >= 0) show(index);
+    function syncViewer() {
+      const index = tiles.findIndex(t => t.id === location.hash.slice(1));
+      if (index >= 0) show(index);
+      else if (dialog.open) dialog.close();
+    }
+    window.addEventListener('popstate', syncViewer);
+    syncViewer();
   }
 })();

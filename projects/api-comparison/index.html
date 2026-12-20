@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-b+E7In8W+6k5rO3ZxnxuaibtzTFidKhB06M4CdBfN6Q='; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; worker-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>REST vs. GraphQL response calculator | Nick Swanson</title>
 <meta name="description" content="Compare the size of REST and GraphQL responses by selecting fields in an interactive example by Nick Swanson.">
@@ -11,8 +13,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem("appearance")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
-<link rel="stylesheet" href="/style.css?v=4">
-<script src="/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/style.css?v=7">
+<script src="/site.js?v=7" defer></script>
 <meta name="theme-color" content="#fafaf8">
 <meta property="og:title" content="REST vs. GraphQL response calculator | Nick Swanson">
 <meta property="og:description" content="Compare the size of REST and GraphQL responses by selecting fields in an interactive example by Nick Swanson.">
@@ -55,9 +57,9 @@
 <noscript><p>Enable JavaScript for live sizes. In this example, both APIs can return only the selected fields when the server supports field selection.</p></noscript>
 <div class="results">
 <div class="small">Response body &nbsp; / &nbsp; Uncompressed UTF-8</div>
-<div class="result"><span>REST · all fields</span><span class="track"><span class="bar" id="full" style="display:block"></span></span><span class="output" id="fullvalue">—</span></div>
-<div class="result"><span>REST · selected</span><span class="track"><span class="bar" id="sparse" style="display:block"></span></span><span class="output" id="sparsevalue">—</span></div>
-<div class="result"><span>GraphQL · selected</span><span class="track"><span class="bar" id="graph" style="display:block"></span></span><span class="output" id="graphvalue">—</span></div>
+<div class="result"><span>REST · all fields</span><span class="track"><span class="bar" id="full"></span></span><span class="output" id="fullvalue">—</span></div>
+<div class="result"><span>REST · selected</span><span class="track"><span class="bar" id="sparse"></span></span><span class="output" id="sparsevalue">—</span></div>
+<div class="result"><span>GraphQL · selected</span><span class="track"><span class="bar" id="graph"></span></span><span class="output" id="graphvalue">—</span></div>
 <p id="summary" aria-live="polite"></p>
 </div>
 <details>
@@ -77,50 +79,10 @@
 <div class="eyebrow">University of Oregon &nbsp; / &nbsp; 2024</div>
 <h2>The Evolution of API Architectures</h2>
 <p>In my Clark Honors College thesis on REST and GraphQL, I examined how API design affects data transfer and the choices developers face when implementing an API.</p>
-<p style="margin-top:14px"><a href="https://nickswanson15.github.io/UndergraduateThesis/Thesis.pdf">Read the thesis (PDF)</a> &nbsp; · &nbsp; <a href="https://scholarsbank.uoregon.edu/items/badc9529-cccd-486b-9ce7-62b9aecd4afd">University record</a></p>
+<p class="thesis-links"><a href="https://nickswanson15.github.io/UndergraduateThesis/Thesis.pdf">Read the thesis (PDF)</a> &nbsp; · &nbsp; <a href="https://scholarsbank.uoregon.edu/items/badc9529-cccd-486b-9ce7-62b9aecd4afd">University record</a></p>
 </section>
 </div>
-</div><script>
-const get=id=>document.getElementById(id);
-const template=[
- ['Night Ferry','Nora Lane',1992,247,'Mystery'],
- ['The Map Room','André Bell',2015,314,'History'],
- ['Salt and Cedar','Sofia Vale',2021,188,'Fiction'],
- ['A Short Orbit','Ravi Shin',2007,405,'Science'],
- ['Snow Line','Mei Park',1999,231,'Travel']
-];
-const checks=[...document.querySelectorAll('input')];
-const bytes=data=>new TextEncoder().encode(JSON.stringify(data)).length;
-const fmt=n=>n.toLocaleString('en-US');
-function update(){
- const keys=checks.filter(input=>input.checked).map(input=>input.value);
- const n=Number(get('books').value);
- const all=Array.from({length:n},(_,i)=>{
-  const [base,author,year,pages,genre]=template[i%template.length];
-  return {title:base+' '+(i+1),author,year,pages,genre};
- });
- const picked=all.map(book=>Object.fromEntries(keys.map(k=>[k,book[k]])));
- const sizes={full:bytes(all),sparse:keys.length?bytes(picked):0,graph:keys.length?bytes({data:{books:picked}}):0};
- const max=Math.max(...Object.values(sizes));
- for(const [key,value] of Object.entries(sizes)){
-  get(key).style.width=(100*value/max)+'%';
-  get(key+'value').textContent=value?fmt(value)+' B':'—';
- }
- if(!keys.length){get('summary').textContent='Select a field to compare valid requests.';get('example').textContent='Choose at least one field.';return;}
- const diff=sizes.full-sizes.sparse;
- const start=diff?'Selecting '+keys.length+' of 5 fields saves '+fmt(diff)+' bytes in book data ('+(diff*100/sizes.full).toFixed(1)+'%).':'With all five fields selected, the book data is identical in every response.';
- get('summary').textContent=start+' The GraphQL wrapper adds '+(sizes.graph-sizes.sparse)+' bytes per response in this example.';
- const getBooks='GET /books?limit='+n;
- get('example').textContent=[
- getBooks,JSON.stringify([all[0]]),'',
- getBooks+'&fields='+keys.join(','),JSON.stringify([picked[0]]),'',
- 'query { books(limit: '+n+') { '+keys.join(' ')+' } }',JSON.stringify({data:{books:[picked[0]]}})
- ].join('\n');
-}
-checks.forEach(c=>c.addEventListener('change',update));
-get('books').addEventListener('change',update);
-update();
-</script></div></main>
+</div><script defer src="/projects/api-comparison/calculator.js"></script></div></main>
 <footer><div class="wrap foot"><span>© 2026 Nick Swanson</span><nav aria-label="Profiles"><a href="https://www.linkedin.com/in/nickswanson15" rel="me">LinkedIn</a>
 <a href="https://github.com/nickswanson15" rel="me">GitHub</a>
 <a href="https://leetcode.com/u/nickswanson15/" rel="me">LeetCode</a>

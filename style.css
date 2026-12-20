@@ -131,7 +131,8 @@ select{min-width:104px}
 .result{display:grid;grid-template-columns:158px 1fr minmax(87px,auto);align-items:center;gap:15px;margin:16px 0}
 .output{font:500 15px var(--mono);text-align:right;white-space:nowrap}
 .track{display:block;background:#355069;border-radius:3px}
-.bar{height:15px;border-radius:3px;background:#bacce4}
+.thesis-links{margin-top:14px}
+.bar{display:block;height:15px;border-radius:3px;background:#bacce4}
 #sparse{background:#7cdac4}#graph{background:#94b8ff}
 #summary{padding-top:18px;margin-top:22px;border-top:1px solid #50677b;color:#ecf6fa;font-size:16px}
 details{padding:18px clamp(18px,3vw,38px)}
