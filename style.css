@@ -29,7 +29,7 @@ header{position:relative;z-index:3}
 .brand svg{width:45px;height:auto}
 .brand:hover{transform:translateY(-2px)}
 .top nav{gap:clamp(25px,3.1vw,47px)}
-nav a,.cv,.stepper a{font-size:14px;letter-spacing:-.02em;font-weight:500}
+nav a,.cv{font-size:14px;letter-spacing:-.02em;font-weight:500}
 nav a{color:var(--text)}
 .top nav a{position:relative;padding-block:12px}
 nav a:hover,nav a[aria-current]{color:var(--ink)}
@@ -73,11 +73,11 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}
 .stack:hover .left{transform:translate(-32%,1%) rotate(-14deg) scale(.89)}
 .stack:hover .right{transform:translate(33%,1%) rotate(14deg) scale(.89)}
 .stack:hover .center{transform:translateY(-6px) rotate(0)}
-.social a:not(.button):hover,.stepper a:hover{text-decoration:underline}
+.social a:not(.button):hover{text-decoration:underline}
 }
-.stepper{justify-content:center;gap:12px;position:relative;margin-top:25px}
-.stepper .ic{width:18px;height:18px;margin:0}
-.stepper a{padding:6px 3px;font-size:14px;letter-spacing:-.02em}
+.stepper{justify-content:center;gap:16px;position:relative;margin-top:23px}
+.stepper button{width:44px;height:44px}
+.stepper .ic{width:21px;height:21px;margin:0}
 .interests{border-top:1px solid var(--line);gap:4%;padding-block:clamp(37px,3.8vw,58px)}
 .interests h2{font-size:clamp(24px,2.25vw,32px);white-space:nowrap;font-weight:530}
 .interests ul{list-style:none;padding:0;justify-content:space-between;flex:1;max-width:73%}
@@ -142,6 +142,7 @@ summary{color:var(--blue);cursor:pointer;font-size:15px;font-weight:580}
 .actions a:not(.button){text-decoration:underline;text-decoration-color:var(--line)}
 .actions a:not(.button):hover{ text-decoration-color:var(--ink)}
 .row p{line-height:1.75}
+.row p+p{margin-top:.85em}
 .row .meta{font-size:12px}
 .prose .meta,.eyebrow{font-size:12px}
 .gallery .page{max-width:1200px}
@@ -156,9 +157,8 @@ summary{color:var(--blue);cursor:pointer;font-size:15px;font-weight:580}
 .tile .ic{position:absolute;bottom:14px;right:14px;opacity:0;transition:opacity .25s;background:#16181975;color:#fff;border-radius:50%;padding:9px;width:36px;height:36px}
 .tile:hover img{transform:scale(1.028)}
 .tile:is(:hover,:focus-visible) .ic{opacity:1}
-.mosaic:not(.big) .tile:nth-child(5),.mosaic:not(.big) .tile:nth-child(10){grid-row:span 2;grid-column:span 2;aspect-ratio:auto}
-.mosaic:not(.big) .tile:last-child{grid-column:span 2;aspect-ratio:auto}
-.mosaic:not(.big) .tile:nth-child(5) img,.mosaic:not(.big) .tile:nth-child(10) img,.mosaic:not(.big) .tile:last-child img{position:absolute;inset:0}
+.mosaic:not(.big) .tile.featured{grid-row:span 2;grid-column:span 2;aspect-ratio:auto}
+.mosaic:not(.big) .tile.featured img{position:absolute;inset:0}
 .mosaic.big{grid-template-columns:repeat(2,1fr)}
 .mosaic.big .tile{aspect-ratio:3/4}
 html:has(.viewer[open]){overflow:hidden}
@@ -233,8 +233,7 @@ html:has(.viewer[open]){overflow:hidden}
 .identity{padding:0}
 .album{width:min(95%,425px)}
 .print{border-radius:9px}.print img{border-radius:5px}
-.stepper{margin-top:18px}
-.stepper a{font-size:13px}
+.stepper{margin-top:16px;gap:12px}
 .interests{display:block;padding-block:32px 36px}
 .interests h2{font-size:23px;text-align:center}
 .interests ul{max-width:440px;margin:26px auto 0}
@@ -248,8 +247,7 @@ html:has(.viewer[open]){overflow:hidden}
 .article{grid-template-columns:1fr;gap:27px}
 .options,.results{padding-block:20px}.result{grid-template-columns:1fr auto;gap:7px}.track{grid-row:2;grid-column:1/3}.bar{height:12px}.output{font-size:14px}.choices label,select{font-size:14px;padding:9px 10px}
 .mosaic{grid-template-columns:repeat(2,1fr)}
-.mosaic:not(.big) .tile:nth-child(5),.mosaic:not(.big) .tile:nth-child(10){grid-column:span 2;grid-row:auto;aspect-ratio:1/1}
-.mosaic:not(.big) .tile:last-child{grid-column:auto;aspect-ratio:4/5}
+.mosaic:not(.big) .tile.featured{grid-column:span 2;grid-row:auto;aspect-ratio:1/1}
 .tile{border-radius:5px}.mosaic.big{grid-template-columns:1fr;gap:22px}.mosaic.big .tile{aspect-ratio:auto}.mosaic.big .tile img{height:auto}
 .stage{justify-content:center;padding:0 0 88px}
 .stage img{max-width:100%;width:100%}
