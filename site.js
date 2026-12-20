@@ -1,0 +1,153 @@
+(() => {
+  const root = document.documentElement;
+  const find = s => document.querySelector(s);
+  const theme = find('.theme');
+  const menu = find('.menu');
+  const nav = find('#nav');
+  root.classList.add('loaded');
+  function appearance(dark) {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    theme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    find('meta[name="theme-color"]').content = dark ? '#141619' : '#fafaf8';
+  }
+  appearance(root.dataset.theme === 'dark');
+  theme.onclick = () => {
+    appearance(root.dataset.theme !== 'dark');
+    try { localStorage.setItem('appearance', root.dataset.theme); } catch {}
+  };
+  const toggle = open => {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+  };
+  menu.onclick = () => toggle(!nav.classList.contains('open'));
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target) && !nav.contains(e.target)) toggle(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      toggle(false);
+      menu.focus();
+    }
+  });
+  function swipe(el, step) {
+    let start;
+    el.addEventListener('touchstart', e => {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, {passive:true});
+    el.addEventListener('touchend', e => {
+      if (!start || e.touches.length) return;
+      const dx = start.clientX - e.changedTouches[0].clientX;
+      const dy = start.clientY - e.changedTouches[0].clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40,Math.abs(dy)*1.5)) {
+        if (e.cancelable) e.preventDefault();
+        step(Math.sign(dx));
+      }
+    }, {passive:false});
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function controls(el, step) {
+    el.querySelector('[aria-label="Previous photo"]').onclick = () => step(-1);
+    el.querySelector('[aria-label="Next photo"]').onclick = () => step(1);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        step(e.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+  }
+
+  if (find('.album')) {
+    const format = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hour:'numeric',minute:'2-digit'});
+    const tick = () => {find('#clock').textContent = format.format(new Date());};
+    tick();
+    find('.local').hidden = false;
+    setInterval(tick, 15000);
+    const photos = JSON.parse(find('#photos').textContent);
+    const stack = find('.stack');
+    const pad = i => (i + photos.length) % photos.length;
+    let current = 0;
+    function link() {
+      const item = photos[current];
+      stack.href = '/gallery/#' + item.name;
+      stack.setAttribute('aria-label','Open in gallery. ' + item.alt);
+    }
+    function step(dir) {
+      current = pad(current + dir);
+      link();
+      const front = stack.querySelector('.center');
+      const next = stack.querySelector(dir > 0 ? '.right' : '.left');
+      const back = stack.querySelector(dir > 0 ? '.left' : '.right');
+      const img = back.querySelector('img');
+      const photo = photos[pad(current+dir)];
+      const url = '/assets/photos/' + photo.name;
+      img.srcset = [480,880,1600].map(w => url + '-' + w + '.webp ' + w + 'w').join(', ');
+      img.src = url + '-880.webp';
+      img.alt = photo.alt;
+      img.width = photo.width;
+      img.height = photo.height;
+      back.className = 'print ' + (dir > 0 ? 'right' : 'left');
+      front.className = 'print ' + (dir > 0 ? 'left' : 'right');
+      next.className = 'print center';
+      stack.append(next);
+      stack.prepend(back);
+      if (!reduced.matches) {
+        back.animate([{opacity:0},{opacity:1}],{duration:400});
+        next.animate([{transform:'translateX('+ (dir*23) +'%) rotate('+(dir*8)+'deg) scale(.92)'},{}],
+          {duration:410,easing:'cubic-bezier(.2,.8,.15,1)'});
+      }
+      find('#caption').textContent = (current+1) + ' of ' + photos.length + '. ' + photos[current].alt;
+    }
+    link();
+    controls(find('.album'),step);
+    swipe(stack,step);
+  }
+
+  if (find('.mosaic')) {
+    const tiles = Array.from(document.querySelectorAll('.tile'));
+    const gallery = find('.mosaic');
+    const buttons = document.querySelectorAll('.views button');
+    buttons.forEach((button,i) => button.onclick = () => {
+      gallery.classList.toggle('big', i === 1);
+      buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+    });
+    const dialog = find('.viewer');
+    if (!dialog.showModal) return;
+    const art = dialog.querySelector('img');
+    const num = i => String(i).padStart(2,'0');
+    let at = 0;
+    const show = i => {
+      at = (i+tiles.length) % tiles.length;
+      const tile = tiles[at];
+      const preview = tile.querySelector('img');
+      art.src = preview.currentSrc || preview.src;
+      art.alt = preview.alt;
+      find('.count').textContent = num(at+1) + ' / ' + num(tiles.length);
+      if (!dialog.open) dialog.showModal();
+      history.replaceState(null,'','#'+tile.id);
+      const high = new Image();
+      high.onload = () => {if (tile === tiles[at]) art.src = high.src;};
+      high.src = tile.href;
+    };
+    tiles.forEach((tile,i) => tile.onclick = e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show(i);
+    });
+    const step = dir => show(at+dir);
+    controls(dialog, step);
+    swipe(find('.stage'), step);
+    find('.dismiss').onclick = () => dialog.close();
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog || e.target === find('.stage')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      history.replaceState(null,'',location.pathname+location.search);
+      tiles[at].focus({preventScroll:true});
+      const b = tiles[at].getBoundingClientRect();
+      if (b.bottom < 0 || b.top > window.innerHeight) tiles[at].scrollIntoView({block:'center'});
+    });
+    const index = tiles.findIndex(t => t.id === location.hash.slice(1));
+    if (index >= 0) show(index);
+  }
+})();

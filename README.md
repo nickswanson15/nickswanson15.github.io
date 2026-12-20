@@ -14,7 +14,11 @@ Run `python3 -m http.server 8000` from the repository root. Open `http://localho
 | Projects | [Project index](projects/index.html) and [sorting walkthrough](projects/sorting/index.html) | Links to the repositories and notes on the animations |
 | Response calculator | [HTML and JavaScript](projects/api-comparison/index.html) | A small library dataset, response templates and UTF-8 byte counts |
 | Writing | [Research index](research/index.html) | Thesis, technical note and proposal with links to the PDFs |
-| Design | [Stylesheet](style.css) and [monogram](mark.svg) | Shared typography, responsive layout and navigation |
+| Photos | [Gallery](gallery/index.html) and [controls](site.js) | Responsive WebP files, keyboard navigation and touch gestures |
+| Résumé | [Reader](resume/index.html) and [PDF](resume/nick-swanson.pdf) | In-page zoom, selectable text and a direct download |
+| Design | [Stylesheet](style.css) and [wave icon](tide.svg) | Shared typography, responsive layout and navigation |
+
+The site serves [Geist](assets/fonts/geist-license.txt) and [Geist Mono](assets/fonts/geist-mono-license.txt) locally. The résumé page uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 6.5.438 under the [Apache License 2.0](resume/pdfjs/LICENSE). The browser can also open the PDF directly.
 
 ## Checking a change
 
