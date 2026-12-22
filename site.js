@@ -150,7 +150,7 @@
       gallery.classList.toggle('big', i === 1);
       buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
       tiles.forEach((tile, index) => {
-        tile.querySelector('img').sizes = i === 1
+        tile.querySelector('img').sizes = i === 1 && !tile.classList.contains('landscape')
           ? '(max-width: 760px) 90vw, (max-width: 1400px) 45vw, 600px'
           : initialSizes[index];
       });
