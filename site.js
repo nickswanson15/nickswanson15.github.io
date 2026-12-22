@@ -19,6 +19,12 @@
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', open);
   };
+  // A cached page keeps its DOM even if the theme changes on another page.
+  window.addEventListener('pagehide', () => toggle(false));
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { appearance(localStorage.getItem('appearance') === 'dark'); } catch {}
+  });
   menu.onclick = e => {
     const opening = !nav.classList.contains('open');
     toggle(opening);
@@ -58,6 +64,7 @@
     el.querySelector('[aria-label="Previous photo"]').onclick = () => step(-1);
     el.querySelector('[aria-label="Next photo"]').onclick = () => step(1);
     el.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         step(e.key === 'ArrowRight' ? 1 : -1);
@@ -146,13 +153,15 @@
     const grid = find('.mosaic');
     const buttons = document.querySelectorAll('.views button');
     const initialSizes = tiles.map(tile => tile.querySelector('img').sizes);
+    // In Large view landscape photos span both columns, up to the page width.
+    const fullWidth = 'auto, (max-width: 760px) 88vw, (max-width: 920px) 90.8vw, (max-width: 1100px) 89.2vw, min(85.2vw, 1200px)';
+    const columnWidth = '(max-width: 760px) 90vw, (max-width: 1400px) 45vw, 600px';
     buttons.forEach((button,i) => button.onclick = () => {
       grid.classList.toggle('big', i === 1);
       buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
       tiles.forEach((tile, index) => {
-        tile.querySelector('img').sizes = i === 1 && !tile.classList.contains('landscape')
-          ? '(max-width: 760px) 90vw, (max-width: 1400px) 45vw, 600px'
-          : initialSizes[index];
+        const largeSizes = tile.classList.contains('landscape') ? fullWidth : columnWidth;
+        tile.querySelector('img').sizes = i === 1 ? largeSizes : initialSizes[index];
       });
     });
     setupViewer(tiles, find('.viewer:not(#places-viewer)'), location.pathname + location.search);
@@ -164,6 +173,13 @@
   function setupViewer(tiles, dialog, returnUrl) {
     if (!dialog.showModal) return;
     const art = dialog.querySelector('img');
+    const dismiss = dialog.querySelector('.dismiss');
+    // Following a fragment can move focus back to the page after showModal().
+    function restoreFocus() {
+      if (dialog.open && !dialog.contains(document.activeElement)) {
+        dismiss.focus({preventScroll:true});
+      }
+    }
     const num = i => String(i).padStart(2,'0');
     let at = 0;
     const show = i => {
@@ -201,7 +217,7 @@
         dialog.close();
       }
     }
-    dialog.querySelector('.dismiss').onclick = closeViewer;
+    dismiss.onclick = closeViewer;
     dialog.addEventListener('cancel', e => {
       e.preventDefault();
       closeViewer();
@@ -217,9 +233,12 @@
     });
     function syncViewer() {
       const index = tiles.findIndex(t => t.id === location.hash.slice(1));
-      if (index >= 0) show(index);
-      else if (dialog.open) dialog.close();
+      if (index >= 0) {
+        show(index);
+        requestAnimationFrame(restoreFocus);
+      } else if (dialog.open) dialog.close();
     }
+    window.addEventListener('pageshow', () => requestAnimationFrame(restoreFocus));
     window.addEventListener('popstate', syncViewer);
     syncViewer();
   }

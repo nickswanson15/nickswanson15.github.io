@@ -37,3 +37,5 @@ function update(){
 checks.forEach(c=>c.addEventListener('change',update));
 get('books').addEventListener('change',update);
 update();
+// History navigation can restore form values after the initial calculation.
+window.addEventListener('pageshow', () => requestAnimationFrame(update));
