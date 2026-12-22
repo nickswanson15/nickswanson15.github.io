@@ -96,7 +96,7 @@
     function link() {
       const item = photos[current];
       stack.href = '/gallery/#' + item.name;
-      stack.setAttribute('aria-label','Open in gallery. ' + item.alt);
+      stack.setAttribute('aria-label','Open in Life. ' + item.alt);
     }
     function step(dir) {
       current = pad(current + dir);
@@ -130,6 +130,17 @@
     swipe(stack,step);
   }
 
+  const filters = find('.filters');
+  if (filters) {
+    const choices = filters.querySelectorAll('button');
+    const entries = document.querySelectorAll('#reading li');
+    choices.forEach(choice => choice.onclick = () => {
+      const kind = choice.dataset.filter;
+      choices.forEach(button => button.setAttribute('aria-pressed',button === choice));
+      entries.forEach(item => {item.hidden = kind !== 'all' && kind !== item.dataset.kind;});
+    });
+  }
+
   if (find('.mosaic')) {
     const tiles = Array.from(document.querySelectorAll('.tile'));
     const gallery = find('.mosaic');
@@ -144,7 +155,13 @@
           : initialSizes[index];
       });
     });
-    const dialog = find('.viewer');
+    setupViewer(tiles, find('.viewer:not(#places-viewer)'), location.pathname + location.search);
+  }
+
+  const places = find('#places-viewer');
+  if (places) setupViewer(Array.from(document.querySelectorAll('.souvenir')), places, '#places');
+
+  function setupViewer(tiles, dialog, returnUrl) {
     if (!dialog.showModal) return;
     const art = dialog.querySelector('img');
     const num = i => String(i).padStart(2,'0');
@@ -155,7 +172,8 @@
       const preview = tile.querySelector('img');
       art.src = preview.currentSrc || preview.src;
       art.alt = preview.alt;
-      find('.count').textContent = num(at+1) + ' / ' + num(tiles.length);
+      const caption = tile.querySelector('span')?.textContent;
+      dialog.querySelector('.count').textContent = (caption ? caption + '  ·  ' : '') + num(at+1) + ' / ' + num(tiles.length);
       if (!dialog.open) dialog.showModal();
       // Give the viewer one history entry, even when browsing many photos.
       if (location.hash !== '#' + tile.id) {
@@ -173,23 +191,23 @@
     });
     const step = dir => show(at+dir);
     controls(dialog, step);
-    swipe(find('.stage'), step);
+    swipe(dialog.querySelector('.stage'), step);
     function closeViewer() {
       if (history.state?.fromGallery) {
         history.back();
       } else {
         // A direct link has no preceding grid entry.
-        history.replaceState(null, '', location.pathname + location.search);
+        history.replaceState(null, '', returnUrl);
         dialog.close();
       }
     }
-    find('.dismiss').onclick = closeViewer;
+    dialog.querySelector('.dismiss').onclick = closeViewer;
     dialog.addEventListener('cancel', e => {
       e.preventDefault();
       closeViewer();
     });
     dialog.addEventListener('click', e => {
-      if (e.target === dialog || e.target === find('.stage')) closeViewer();
+      if (e.target === dialog || e.target === dialog.querySelector('.stage')) closeViewer();
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
