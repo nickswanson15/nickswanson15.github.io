@@ -95,7 +95,7 @@
     let current = 0;
     function link() {
       const item = photos[current];
-      stack.href = '/gallery/#' + item.name;
+      stack.href = '/life/#' + item.name;
       stack.setAttribute('aria-label','Open in Life. ' + item.alt);
     }
     function step(dir) {
@@ -143,11 +143,11 @@
 
   if (find('.mosaic')) {
     const tiles = Array.from(document.querySelectorAll('.tile'));
-    const gallery = find('.mosaic');
+    const grid = find('.mosaic');
     const buttons = document.querySelectorAll('.views button');
     const initialSizes = tiles.map(tile => tile.querySelector('img').sizes);
     buttons.forEach((button,i) => button.onclick = () => {
-      gallery.classList.toggle('big', i === 1);
+      grid.classList.toggle('big', i === 1);
       buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
       tiles.forEach((tile, index) => {
         tile.querySelector('img').sizes = i === 1 && !tile.classList.contains('landscape')
@@ -186,14 +186,14 @@
     tiles.forEach((tile,i) => tile.onclick = e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      history.pushState({fromGallery:true}, '', '#' + tile.id);
+      history.pushState({fromPhotoGrid:true}, '', '#' + tile.id);
       show(i);
     });
     const step = dir => show(at+dir);
     controls(dialog, step);
     swipe(dialog.querySelector('.stage'), step);
     function closeViewer() {
-      if (history.state?.fromGallery) {
+      if (history.state?.fromPhotoGrid) {
         history.back();
       } else {
         // A direct link has no preceding grid entry.

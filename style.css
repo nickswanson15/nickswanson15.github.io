@@ -151,7 +151,7 @@ summary{color:var(--blue);cursor:pointer;font-size:15px;font-weight:580}
 .row p+p{margin-top:.85em}
 .row .meta{font-size:12px}
 .prose .meta,.eyebrow{font-size:12px}
-.gallery .page{max-width:1200px}
+.life .page{max-width:1200px}
 .sectiontitle{gap:15px;flex-wrap:wrap}
 .sectiontitle h1{margin-left:-.045em}
 .views,.fileactions{gap:12px}
