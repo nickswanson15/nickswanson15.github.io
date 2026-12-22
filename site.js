@@ -66,11 +66,29 @@
   }
 
   if (find('.album')) {
-    const format = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hour:'numeric',minute:'2-digit'});
-    const tick = () => {find('#clock').textContent = format.format(new Date());};
+    const timeZone = 'America/Los_Angeles';
+    const clock = new Intl.DateTimeFormat('en-US', {timeZone, hour:'numeric', minute:'2-digit'});
+    const calendar = new Intl.DateTimeFormat('en-US', {timeZone, year:'numeric', month:'numeric', day:'numeric'});
+    const quotes = JSON.parse(find('#quotes').textContent);
+    const daily = find('.daily-quote');
+    let lastDay;
+    function tick() {
+      const now = new Date();
+      find('#clock').textContent = clock.format(now);
+      const {year,month,day} = Object.fromEntries(calendar.formatToParts(now).map(p => [p.type,p.value]));
+      // Compare calendar dates so daylight saving changes never skip or repeat a quote.
+      const days = (Date.UTC(year,month-1,day) - Date.UTC(2026,11,22)) / 86400000;
+      if (days === lastDay) return;
+      lastDay = days;
+      const [words,author] = quotes[((days % quotes.length) + quotes.length) % quotes.length];
+      daily.querySelector('.words').textContent = '“' + words + '”';
+      daily.querySelector('.byline').textContent = '— ' + author;
+      daily.hidden = false;
+    }
     tick();
     find('.local').hidden = false;
     setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
     const photos = JSON.parse(find('#photos').textContent);
     const stack = find('.stack');
     const pad = i => (i + photos.length) % photos.length;
@@ -89,8 +107,9 @@
       const img = back.querySelector('img');
       const photo = photos[pad(current+dir)];
       const url = '/assets/photos/' + photo.name;
-      img.srcset = [480,880,1600].map(w => url + '-' + w + '.webp ' + w + 'w').join(', ');
-      img.src = url + '-880.webp';
+      const widths = [480,880].filter(w => w < photo.width).concat(photo.width);
+      img.srcset = widths.map(w => url + '-' + w + '.webp ' + w + 'w').join(', ');
+      img.src = url + '-' + Math.min(880,photo.width) + '.webp';
       img.alt = photo.alt;
       img.width = photo.width;
       img.height = photo.height;

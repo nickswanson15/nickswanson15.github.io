@@ -8,13 +8,13 @@
 <meta name="description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.">
 <meta name="author" content="Nick Swanson">
 <link rel="canonical" href="https://nickswanson15.github.io/projects/sorting/">
-<link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48 96x96 192x192">
-<link rel="icon" href="/tide.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="icon" href="/favicon.ico?v=5" sizes="16x16 32x32 48x48 96x96 192x192">
+<link rel="icon" href="/tide.svg?v=5" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem("appearance")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
-<link rel="stylesheet" href="/style.css?v=7">
-<script src="/site.js?v=7" defer></script>
+<link rel="stylesheet" href="/style.css?v=8">
+<script src="/site.js?v=8" defer></script>
 <meta name="theme-color" content="#fafaf8">
 <meta property="og:title" content="How to Make a Sort Visible | Nick Swanson">
 <meta property="og:description" content="Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.">
@@ -27,13 +27,13 @@
 <meta property="og:image:alt" content="Nick Swanson, software engineer at Amazon. Sunset over the ocean.">
 <meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://nickswanson15.github.io/projects/sorting/", "name": "How to Make a Sort Visible | Nick Swanson", "description": "Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.", "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "@id": "https://nickswanson15.github.io/#website"}, "headline": "How to Make a Sort Visible | Nick Swanson", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ", "https://dev.to/nickswanson15", "https://orcid.org/0009-0004-3954-5910", "https://leetcode.com/u/nickswanson15/"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oregon"}, "knowsAbout": ["Fraud prevention", "Machine learning", "Backend engineering", "API design"], "givenName": "Nick", "familyName": "Swanson", "description": "Nick Swanson is a software engineer at Amazon and a computer science master’s student at the University of Southern California.", "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Southern California"}}, "datePublished": "2026-12-19"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://nickswanson15.github.io/projects/sorting/", "name": "How to Make a Sort Visible | Nick Swanson", "description": "Nick Swanson explains how a JavaScript sorting visualizer uses bar heights, comparisons and delays, and why animation time can mislead.", "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "@id": "https://nickswanson15.github.io/#website"}, "headline": "How to Make a Sort Visible | Nick Swanson", "author": {"@type": "Person", "@id": "https://nickswanson15.github.io/#nick-swanson", "name": "Nick Swanson", "url": "https://nickswanson15.github.io/", "sameAs": ["https://www.linkedin.com/in/nickswanson15", "https://github.com/nickswanson15", "https://scholar.google.com/citations?user=Kpx1zbUAAAAJ", "https://dev.to/nickswanson15", "https://orcid.org/0009-0004-3954-5910", "https://leetcode.com/u/nickswanson15/"], "jobTitle": "Software Engineer", "worksFor": {"@type": "Organization", "name": "Amazon"}, "knowsAbout": ["Fraud prevention", "Machine learning", "Backend engineering", "API design"], "givenName": "Nick", "familyName": "Swanson", "description": "Nick Swanson is a software engineer at Amazon and a computer science master’s student at the University of Southern California.", "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Southern California"}}, "datePublished": "2026-12-19"}</script>
 </head>
 <body class="projects"><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap top">
-<a class="brand" href="/" aria-label="Nick Swanson home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" width="48" height="40" fill="none" aria-hidden="true">
-<circle cx="29" cy="13" r="8.7" fill="#fc6537"/>
-<g stroke="currentColor" stroke-width="3.8" stroke-linecap="round"><path d="M3 23c6.5 0 8-6 14.5-6s8.5 6 15 6 8-4 12.5-5"/><path d="M3 32c6.5 0 8-6 14.5-6s8.5 6 15 6 8-4 12.5-5"/></g>
+<a class="brand" href="/" aria-label="Nick Swanson home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true">
+  <path fill="#fc6537" d="M2.2 21a22 22 0 0 1 43.6 0C31 33 17 9 2.2 21Z"/>
+  <path d="M2.2 27C17 15 31 39 45.8 27a22 22 0 0 1-43.6 0Z"/>
 </svg></a>
 <nav id="nav" aria-label="Main"><a href="/">Home</a><a href="/about/">About</a><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a><a href="/gallery/">Gallery</a></nav>
 <div class="tools">
