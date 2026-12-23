@@ -301,7 +301,7 @@ html:has(.viewer[open]){overflow:hidden}
 
 /* Interests */
 .more{display:inline-flex;align-items:center;font-size:14px;margin-top:12px;color:var(--text)}
-.more:hover,.jump a:hover,.souvenir:hover span,.menu-link:hover{color:var(--ink);text-decoration:underline}
+.more:hover,.jump a:hover,.souvenir:hover span{color:var(--ink);text-decoration:underline}
 .more .ic,.souvenir .ic,.jump .ic,.bookmark .ic{transition:transform .2s}
 .more:hover .ic,.souvenir:hover .ic{transform:translateX(3px)}
 .interests-page{max-width:1080px}
@@ -327,8 +327,6 @@ html:has(.viewer[open]){overflow:hidden}
 .favorite{display:flex;gap:16px;align-items:start}
 .favorite>svg{width:36px;height:36px;flex:none}
 .favorite .accent{color:var(--accent)}
-.menu-link{font-weight:480;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);text-underline-offset:3px;color:var(--ink)}
-.menu-link .ic{width:13px;height:13px;margin-left:3px}
 .places-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .souvenir img{display:block;width:100%;height:auto;aspect-ratio:1.03;object-fit:cover;border-radius:9px;transition:opacity .18s}
 #place-riverside img{object-position:50% 64%}
@@ -378,7 +376,7 @@ html:has(.viewer[open]){overflow:hidden}
 .bookmark small{margin:0}.bookmark small:before{content:"·";margin-right:8px}
 }
 @media(max-width:360px){.jump{gap:12px}.jump a{font-size:12px}.places-list{gap:15px 10px}}
-.menu-link span,.food-name{white-space:nowrap}
+.food-name{white-space:nowrap}
 /* Purchases and bookmarks */
 .purchase-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 20px;align-items:baseline}
 .purchase-list li{color:var(--text);font-size:15px}
