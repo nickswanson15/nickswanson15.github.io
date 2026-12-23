@@ -19,6 +19,8 @@
   const theme = find('.theme');
   const menu = find('.menu');
   const nav = find('#nav');
+  // Keep an already opened fallback menu usable during enhancement.
+  const fallbackOpen = location.hash === '#nav' && matchMedia('(max-width:760px)').matches;
   root.classList.add('loaded');
   function appearance(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
@@ -34,6 +36,11 @@
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', open);
   };
+  if (fallbackOpen) {
+    toggle(true);
+    history.replaceState(history.state, '', location.pathname + location.search);
+    if (!nav.contains(document.activeElement)) nav.querySelector('a').focus({preventScroll:true});
+  }
   // A cached page keeps its DOM even if the theme changes on another page.
   window.addEventListener('pagehide', () => toggle(false));
   window.addEventListener('pageshow', e => {

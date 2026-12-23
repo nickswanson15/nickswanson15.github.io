@@ -53,10 +53,12 @@ async function renderResume() {
   function zoom(to) {
     index = Math.max(0,Math.min(to,levels.length-1));
     reset.textContent = levels[index] + '%';
+    reset.setAttribute('aria-label', reset.textContent + ', fit to page width');
     out.disabled = index === 0;
     more.disabled = index === levels.length-1;
     sheet.style.width = reset.textContent;
   }
+  zoom(index);
   reset.onclick = () => zoom(1);
   more.onclick = () => zoom(index+1);
   out.onclick = () => zoom(index-1);
