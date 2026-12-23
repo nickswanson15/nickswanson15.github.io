@@ -1,4 +1,19 @@
 (() => {
+  // The counter receives no page path, referrer, cookie or visitor ID.
+  // The server deduplicates by network address for the current Pacific day.
+  if (location.origin === 'https://nickswanson15.github.io' && window.top === window) {
+    window.addEventListener('pageshow', () => {
+      const count = () => fetch('https://ns15-daily-visits.nickswanson85.workers.dev/visit', {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true
+      }).catch(() => {});
+      if (document.prerendering) {
+        document.addEventListener('prerenderingchange', count, {once:true});
+      } else {
+        count();
+      }
+    });
+  }
+
   const root = document.documentElement;
   const find = s => document.querySelector(s);
   const theme = find('.theme');
