@@ -423,3 +423,10 @@ ul.bookmarks li{border:0}
 @media(max-width:475px){
 .jump{display:grid;grid-template-columns:max-content max-content;justify-items:start;gap:2px 32px}
 }
+
+/* Photo-free Interests header */
+.interest-head--centered{display:block;text-align:center}
+.interest-head--centered h1{margin-left:0}
+.interest-head--centered p{max-width:36em;margin-inline:auto;text-wrap:balance}
+.interest-head--centered .jump{display:flex;justify-content:center;flex-wrap:wrap;gap:4px clamp(12px,3vw,32px)}
+@media(max-width:475px){.interest-head--centered .jump{display:grid;grid-template-columns:max-content max-content;justify-items:center;gap:2px 32px}}
